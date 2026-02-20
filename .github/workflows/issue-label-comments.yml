@@ -1,0 +1,35 @@
+name: Issue Label Comment Bot
+
+on:
+  issues:
+    types: [labeled]
+
+jobs:
+  comment_on_label:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Add comment based on label
+        uses: actions/github-script@v6
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const issue = context.payload.issue;
+            const label = context.payload.label.name;
+            
+            let comment = '';
+            if (label === 'bug') {
+              comment = 'Thank you for reporting this bug. Our team will investigate and fix it.';
+            } else if (label === 'feature') {
+              comment = 'Thank you for the feature request. We will consider including this in a future release.';
+            } else if (label === 'wontfix') {
+              comment = 'After review, we have decided not to address this issue at this time.';
+            }
+            
+            if (comment) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issue.number,
+                body: comment
+              });
+            }
