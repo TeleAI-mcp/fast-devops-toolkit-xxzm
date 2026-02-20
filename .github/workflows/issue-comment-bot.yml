@@ -1,0 +1,35 @@
+name: Issue Comment Bot
+
+on:
+  issues:
+    types: [labeled]
+
+jobs:
+  comment:
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Comment on issue based on label
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const label = context.payload.label.name;
+            let message = '';
+            
+            if (label === 'bug') {
+              message = 'Thank you for reporting this bug. Our team will investigate and fix it.';
+            } else if (label === 'feature') {
+              message = 'Thank you for the feature request. We will consider including this in a future release.';
+            } else if (label === 'wontfix') {
+              message = 'After review, we have decided not to address this issue at this time.';
+            }
+            
+            if (message) {
+              github.rest.issues.createComment({
+                issue_number: context.issue.number,
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                body: message
+              });
+            }
